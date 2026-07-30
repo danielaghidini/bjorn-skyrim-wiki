@@ -17,11 +17,11 @@ import {
 	Shield,
 	Scroll,
 	MessageCircle,
-	MessageSquare,
 	Image as ImageIcon,
 	ArrowRight,
 	Music,
-	Bot,
+	Star,
+	Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "../components/common/SEO";
@@ -46,11 +46,12 @@ const hubItems = [
 		category: "Mod Content",
 	},
 	{
-		title: "Dialogues",
-		description: "Explore over 4500 lines of fully voiced Nordic wisdom.",
-		icon: <MessageSquare size={40} color="#4fc3f7" />,
-		path: "/dialogues",
-		category: "Lore",
+		title: "Thinking AI",
+		description: "Talk with Bjorn through his dedicated Thinking AI experience.",
+		icon: <Star size={40} color="#4fc3f7" />,
+		path: "https://thinking.bjorn.wiki/",
+		category: "Interactive",
+		external: true,
 	},
 	{
 		title: "Adventures' Tavern",
@@ -77,12 +78,12 @@ const hubItems = [
 		category: "Lore",
 	},
 	{
-		title: "Chatbot",
-		description:
-			"Talk directly to Bjorn powered by AI. Share a drink and a story.",
-		icon: <Bot size={40} color="#4fc3f7" />,
-		path: "/chat",
-		category: "Interactive",
+		title: "Bjorn's Discord",
+		description: "Join the Bjorn community to share stories and stay connected.",
+		icon: <Users size={40} color="#4fc3f7" />,
+		path: "https://discord.gg/jbTeVNkzCD",
+		category: "Community",
+		external: true,
 	},
 ];
 
@@ -329,8 +330,14 @@ const HomePage: React.FC = () => {
 								}}
 							>
 								<CardActionArea
-									component={Link}
-									to={item.path}
+									component={item.external ? "a" : Link}
+									{...(item.external
+										? {
+											href: item.path,
+											target: "_blank",
+											rel: "noreferrer",
+										}
+										: { to: item.path })}
 									sx={{ height: "100%", p: 1 }}
 								>
 									<CardContent

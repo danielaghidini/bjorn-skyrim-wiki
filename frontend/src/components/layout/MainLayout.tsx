@@ -21,13 +21,12 @@ import {
 } from "@mui/material";
 import {
 	Scroll,
-	MessageSquare,
 	Image,
 	Menu,
 	MessageCircle,
 	Wrench,
 	Music,
-	Bot,
+	Star,
 	User,
 	LogOut,
 	LayoutDashboard,
@@ -39,16 +38,24 @@ import { useAuthStore } from "../../store/authStore";
 
 const drawerWidth = 240;
 
-const menuItems = [
+type MenuItem = {
+	text: string;
+	icon: React.ReactNode;
+	path: string;
+	external?: boolean;
+};
+
+const menuItems: MenuItem[] = [
+	{
+		text: "Thinking Plugin",
+		icon: <Star size={18} />,
+		path: "https://thinking.bjorn.wiki/",
+		external: true,
+	},
 	{
 		text: "Quests",
 		icon: <Scroll size={18} />,
 		path: "/quests/bjorn",
-	},
-	{
-		text: "Dialogues",
-		icon: <MessageSquare size={18} />,
-		path: "/dialogues",
 	},
 	{
 		text: "Forum",
@@ -64,11 +71,6 @@ const menuItems = [
 		text: "Songs",
 		icon: <Music size={18} />,
 		path: "/songs",
-	},
-	{
-		text: "Chatbot",
-		icon: <Bot size={18} />,
-		path: "/chat",
 	},
 	{
 		text: "FAQ",
@@ -128,8 +130,14 @@ const MainLayout: React.FC = () => {
 					<React.Fragment key={item.text}>
 						<ListItem disablePadding sx={{ mb: 1 }}>
 							<ListItemButton
-								component={NavLink}
-								to={item.path}
+								component={item.external ? "a" : NavLink}
+								{...(item.external
+									? {
+										href: item.path,
+										target: "_blank",
+										rel: "noreferrer",
+									}
+									: { to: item.path })}
 								onClick={() => setMobileOpen(false)}
 								sx={{
 									"&.active": {
@@ -138,9 +146,9 @@ const MainLayout: React.FC = () => {
 										borderLeft: "3px solid",
 										borderColor: "primary.main",
 										"& .MuiListItemIcon-root, & .MuiListItemText-primary":
-											{
-												color: "primary.main",
-											},
+										{
+											color: "primary.main",
+										},
 									},
 								}}
 							>
@@ -258,8 +266,14 @@ const MainLayout: React.FC = () => {
 							{menuItems.map((item) => (
 								<Button
 									key={item.text}
-									component={NavLink}
-									to={item.path}
+									component={item.external ? "a" : NavLink}
+									{...(item.external
+										? {
+											href: item.path,
+											target: "_blank",
+											rel: "noreferrer",
+										}
+										: { to: item.path })}
 									startIcon={item.icon}
 									sx={{
 										color: "text.secondary",
