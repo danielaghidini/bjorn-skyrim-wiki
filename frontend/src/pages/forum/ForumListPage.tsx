@@ -23,7 +23,6 @@ import {
 	MessageSquare,
 	X,
 	ArrowUpDown,
-	Bug,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Post } from "../../types/forum";
@@ -165,23 +164,17 @@ const ForumListPage: React.FC<{ section?: "forum" | "bugs" }> = ({ section = "fo
 						: '"I might hit a tavern or two... purely for scouting purposes, of course."'}
 				</Typography>
 			</Box>
-			<Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
-				<Button component={Link} to="/forum" startIcon={<MessageSquare size={18} />}
-					variant={isBugSection ? "outlined" : "contained"} aria-current={!isBugSection ? "page" : undefined}>Community Forum</Button>
-				<Button component={Link} to="/bug-reports" startIcon={<Bug size={18} />}
-					variant={isBugSection ? "contained" : "outlined"} aria-current={isBugSection ? "page" : undefined}>Bug Reports</Button>
-			</Stack>
-			<Alert severity="info" sx={{ mb: 4 }}>
-				{isBugSection ? <>
+			{isBugSection && <>
+				<Button component={Link} to="/forum" sx={{ mb: 3, color: "text.secondary" }}>
+					Back to Forum
+				</Button>
+				<Alert severity="info" sx={{ mb: 4 }}>
 					Bjorn is an independent mod made by one creator, unaffiliated with Bethesda.
 					Please check the FAQ and existing reports first. Include your exact Bjorn version,
 					platform, download source, load order, and steps to reproduce the problem.
 					Reports help investigate issues; a reply or fix cannot be guaranteed.
-				</> : <>
-					A place to share stories, screenshots, ideas, and conversations about Bjorn.
-					For bugs, crashes, or quest troubleshooting, please use <Link to="/bug-reports">Bug Reports</Link>.
-				</>}
-			</Alert>
+				</Alert>
+			</>}
 
 			{/* Action Bar */}
 			<Stack
@@ -611,6 +604,14 @@ const ForumListPage: React.FC<{ section?: "forum" | "bugs" }> = ({ section = "fo
 						))
 					)}
 				</Stack>
+			)}
+			{!isBugSection && (
+				<Box sx={{ mt: 6, textAlign: "right" }}>
+					<Typography component={Link} to="/bug-reports" variant="caption"
+						sx={{ color: "text.secondary", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
+						Bug reports
+					</Typography>
+				</Box>
 			)}
 		</Box>
 	);
