@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "../store/authStore";
-import type { Post } from "../types/forum";
+import type { Comment, Post } from "../types/forum";
 import { API_URL as BASE_URL } from "../config/apiConfig";
 
 const API_URL = `${BASE_URL}/api/forum`;
@@ -54,6 +54,15 @@ export const forumService = {
 			{ content: commentText },
 			{ headers: getAuthHeaders() },
 		);
+	},
+
+	updateComment: async (commentId: string, content: string): Promise<Comment> => {
+		const response = await axios.patch(
+			`${API_URL}/comments/${commentId}`,
+			{ content },
+			{ headers: getAuthHeaders() },
+		);
+		return response.data;
 	},
 
 	toggleLike: async (postId: string): Promise<void> => {

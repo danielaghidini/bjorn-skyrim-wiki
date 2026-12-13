@@ -58,6 +58,7 @@ export const getPosts = async (req: AuthRequest, res: Response) => {
 				author: c.author?.name || "Unknown",
 				text: c.content,
 				date: c.createdAt.toISOString().split("T")[0],
+				isAuthor: userId === c.authorId,
 			})),
 			isAuthor: userId === p.authorId,
 		}));
@@ -124,6 +125,7 @@ export const getPostById = async (req: AuthRequest, res: Response) => {
 				author: c.author?.name || "Unknown",
 				text: c.content,
 				date: c.createdAt.toISOString().split("T")[0],
+				isAuthor: userId === c.authorId,
 			})),
 			isAuthor: userId === post.authorId,
 		};
@@ -235,12 +237,57 @@ export const addComment = async (req: AuthRequest, res: Response) => {
 			author: comment.author?.name || "Unknown",
 			text: comment.content,
 			date: comment.createdAt.toISOString().split("T")[0],
+			isAuthor: true,
 		};
 
 		res.status(201).json(formattedComment);
 	} catch (error) {
 		console.error("Error adding comment:", error);
 		res.status(500).json({ error: "Failed to add comment" });
+	}
+};
+
+export const updateComment = async (req: AuthRequest, res: Response) => {
+	const userId = getUserId(req);
+	const { commentId } = req.params;
+	const content = req.body?.content;
+
+	if (!userId) {
+		return res.status(401).json({ error: "Unauthorized" });
+	}
+	if (!commentId || typeof commentId !== "string") {
+		return res.status(400).json({ error: "Invalid comment ID" });
+	}
+	if (typeof content !== "string" || !content.trim()) {
+		return res.status(400).json({ error: "Comment cannot be empty" });
+	}
+
+	try {
+		const comment = await prisma.forumComment.findUnique({
+			where: { id: commentId },
+		});
+		if (!comment) {
+			return res.status(404).json({ error: "Comment not found" });
+		}
+		if (comment.authorId !== userId) {
+			return res.status(403).json({ error: "You can only edit your own comments" });
+		}
+
+		const updated = await prisma.forumComment.update({
+			where: { id: commentId, authorId: userId },
+			data: { content: content.trim() },
+			include: { author: { select: { name: true } } },
+		});
+		return res.json({
+			id: updated.id,
+			author: updated.author.name || "Unknown",
+			text: updated.content,
+			date: updated.createdAt.toISOString().split("T")[0],
+			isAuthor: true,
+		});
+	} catch (error) {
+		console.error("Error updating comment:", error);
+		return res.status(500).json({ error: "Failed to update comment" });
 	}
 };
 
