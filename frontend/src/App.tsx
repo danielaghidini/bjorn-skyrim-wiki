@@ -55,9 +55,8 @@ function App() {
 						/>
 
 						{/* Forum Routes */}
-						<Route path="forum" element={<ForumListPage />} />
-						<Route path="forum/:id" element={<ForumPostPage />} />
-
+						<Route path="forum" element={<ForumListPage key="forum" />} />
+						<Route path="bug-reports" element={<ForumListPage key="bugs" section="bugs" />} />
 						<Route path="forum/:id" element={<ForumPostPage />} />
 
 						<Route path="gallery" element={<FanArtPage />} />

@@ -26,7 +26,7 @@ jobs:
               run: npm ci
             - name: Type Check
               run: npx tsc --noEmit
-            - name: Test comment permissions and editing
+            - name: Test forum editing and moderation
               run: npm test
             - name: Build
               run: npm run build

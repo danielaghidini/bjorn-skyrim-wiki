@@ -78,4 +78,10 @@ export const forumService = {
 			headers: getAuthHeaders(),
 		});
 	},
+
+	updateCategory: async (postId: string, category: string): Promise<void> => {
+		await axios.patch(`${API_URL}/${postId}/category`, { category }, {
+			headers: getAuthHeaders(),
+		});
+	},
 };

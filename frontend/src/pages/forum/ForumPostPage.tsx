@@ -10,6 +10,7 @@ import {
 	Avatar,
 	Chip,
 	CircularProgress,
+	Alert,
 } from "@mui/material";
 import {
 	ThumbsUp,
@@ -25,6 +26,7 @@ import type { Post } from "../../types/forum";
 import { forumService } from "../../data/forumService";
 import { useAuthStore } from "../../store/authStore";
 import ForumComment from "./ForumComment";
+import { isBugReport } from "../../data/forumCategories";
 
 const ForumPostPage: React.FC = () => {
 	const { id } = useParams<{ id: string }>();
@@ -32,6 +34,26 @@ const ForumPostPage: React.FC = () => {
 	const [post, setPost] = useState<Post | null>(null);
 	const [newComment, setNewComment] = useState("");
 	const token = useAuthStore((state) => state.token);
+	const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
+	const [moveError, setMoveError] = useState("");
+	const [isMoving, setIsMoving] = useState(false);
+	const isReport = post ? isBugReport(post.category) : false;
+	const listPath = isReport ? "/bug-reports" : "/forum";
+
+	const handleMove = async () => {
+		if (!post || isMoving) return;
+		const category = isReport ? "General Discussion" : "Technical Issues";
+		setIsMoving(true);
+		setMoveError("");
+		try {
+			await forumService.updateCategory(post.id, category);
+			setPost({ ...post, category });
+		} catch {
+			setMoveError("Couldn't move this post. Please try again.");
+		} finally {
+			setIsMoving(false);
+		}
+	};
 
 	const [isLoading, setIsLoading] = useState(true);
 
@@ -105,7 +127,7 @@ const ForumPostPage: React.FC = () => {
 		if (window.confirm("Are you sure you want to delete this post?")) {
 			try {
 				await forumService.deletePost(id);
-				navigate("/forum");
+				navigate(listPath);
 			} catch (error) {
 				console.error("Failed to delete post", error);
 				alert("Failed to delete post");
@@ -142,11 +164,15 @@ const ForumPostPage: React.FC = () => {
 		<Box sx={{ py: { xs: 4, md: 8 } }}>
 			<Button
 				startIcon={<ArrowLeft />}
-				onClick={() => navigate("/forum")}
+				onClick={() => navigate(listPath)}
 				sx={{ mb: 4, color: "text.secondary" }}
 			>
-				Back to Tavern
+				{isReport ? "Back to Bug Reports" : "Back to Tavern"}
 			</Button>
+			{isAdmin && <Button onClick={handleMove} disabled={isMoving} variant="outlined" sx={{ mb: 4, ml: 2 }}>
+				{isMoving ? "Moving..." : isReport ? "Move to Forum" : "Move to Bug Reports"}
+			</Button>}
+			{moveError && <Alert severity="error" sx={{ mb: 2 }}>{moveError}</Alert>}
 
 			<Paper
 				sx={{

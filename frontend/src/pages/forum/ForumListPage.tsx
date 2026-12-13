@@ -14,6 +14,7 @@ import {
 	FormControl,
 	Select,
 	InputLabel,
+	Alert,
 } from "@mui/material";
 import {
 	PlusCircle,
@@ -22,13 +23,19 @@ import {
 	MessageSquare,
 	X,
 	ArrowUpDown,
+	Bug,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Post } from "../../types/forum";
 import { forumService } from "../../data/forumService";
 import { useAuthStore } from "../../store/authStore";
+import { BUG_REPORT_CATEGORIES, FORUM_CATEGORIES, isBugReport } from "../../data/forumCategories";
+import SEO from "../../components/common/SEO";
 
-const ForumListPage: React.FC = () => {
+const ForumListPage: React.FC<{ section?: "forum" | "bugs" }> = ({ section = "forum" }) => {
+	const isBugSection = section === "bugs";
+	const defaultCategory = isBugSection ? "Bug Reports" : "General Discussion";
+	const categories = isBugSection ? BUG_REPORT_CATEGORIES : FORUM_CATEGORIES;
 	const navigate = useNavigate();
 	const [posts, setPosts] = useState<Post[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
@@ -42,7 +49,7 @@ const ForumListPage: React.FC = () => {
 	const [newPostTitle, setNewPostTitle] = useState("");
 	const [newPostContent, setNewPostContent] = useState("");
 	const [newPostCategory, setNewPostCategory] =
-		useState("General Discussion");
+		useState(defaultCategory);
 	const [showNewPost, setShowNewPost] = useState(false);
 	const [sortBy, setSortBy] = useState<"date" | "likes">("date");
 	const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null);
@@ -65,7 +72,7 @@ const ForumListPage: React.FC = () => {
 	}, []);
 
 	const handleCreatePost = async () => {
-		if (!newPostTitle || !newPostContent) return;
+		if (!newPostTitle.trim() || !newPostContent.trim()) return;
 
 		try {
 			await forumService.createPost({
@@ -78,7 +85,7 @@ const ForumListPage: React.FC = () => {
 			setPosts(updatedPosts);
 			setNewPostTitle("");
 			setNewPostContent("");
-			setNewPostCategory("General Discussion");
+			setNewPostCategory(defaultCategory);
 			setShowNewPost(false);
 		} catch (error: unknown) {
 			console.error("Failed to create post:", error);
@@ -95,24 +102,10 @@ const ForumListPage: React.FC = () => {
 		}
 	};
 
-	// Static list of categories in alphabetical order
-	const CATEGORIES = [
-		"Announcements",
-		"Bug Reports",
-		"General Discussion",
-		"Guides & Tips",
-		"Lore & Stories",
-		"Mod Compatibility",
-		"Off-Topic",
-		"Questions",
-		"Suggestions",
-		"Technical Issues",
-	];
-
 	// Filter out Announcements for non-admins when creating posts
 	const availableCategories = isAdmin
-		? CATEGORIES
-		: CATEGORIES.filter((cat) => cat !== "Announcements");
+		? categories
+		: categories.filter((cat) => cat !== "Announcements");
 
 	// Color mapping for category badges
 	const CATEGORY_COLORS: Record<string, string> = {
@@ -128,9 +121,10 @@ const ForumListPage: React.FC = () => {
 		"Technical Issues": "#E91E63", // Pink
 	};
 
+	const sectionPosts = posts.filter((post) => isBugReport(post.category) === isBugSection);
 	const filteredPosts = selectedCategory
-		? posts.filter((post) => post.category === selectedCategory)
-		: posts;
+		? sectionPosts.filter((post) => post.category === selectedCategory)
+		: sectionPosts;
 
 	// Apply sorting
 	const sortedPosts = [...filteredPosts].sort((a, b) => {
@@ -144,6 +138,8 @@ const ForumListPage: React.FC = () => {
 
 	return (
 		<Box sx={{ py: { xs: 4, md: 8 } }}>
+			<SEO title={isBugSection ? "Bug Reports" : "Community Forum"}
+				canonical={`https://bjorn.wiki/${isBugSection ? "bug-reports" : "forum"}`} />
 			{/* Header */}
 			<Box sx={{ mb: { xs: 4, md: 6 }, textAlign: "center" }}>
 				<Typography
@@ -154,7 +150,7 @@ const ForumListPage: React.FC = () => {
 						fontFamily: "Bungee",
 					}}
 				>
-					Adventurers' Tavern
+					{isBugSection ? "Bug Reports" : "Adventurers' Tavern"}
 				</Typography>
 				<Typography
 					variant="h5"
@@ -165,10 +161,27 @@ const ForumListPage: React.FC = () => {
 						mx: "auto",
 					}}
 				>
-					"I might hit a tavern or two... purely for scouting
-					purposes, of course."
+					{isBugSection ? "Report a problem with Bjorn or find an existing report."
+						: '"I might hit a tavern or two... purely for scouting purposes, of course."'}
 				</Typography>
 			</Box>
+			<Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
+				<Button component={Link} to="/forum" startIcon={<MessageSquare size={18} />}
+					variant={isBugSection ? "outlined" : "contained"} aria-current={!isBugSection ? "page" : undefined}>Community Forum</Button>
+				<Button component={Link} to="/bug-reports" startIcon={<Bug size={18} />}
+					variant={isBugSection ? "contained" : "outlined"} aria-current={isBugSection ? "page" : undefined}>Bug Reports</Button>
+			</Stack>
+			<Alert severity="info" sx={{ mb: 4 }}>
+				{isBugSection ? <>
+					Bjorn is an independent mod made by one creator, unaffiliated with Bethesda.
+					Please check the FAQ and existing reports first. Include your exact Bjorn version,
+					platform, download source, load order, and steps to reproduce the problem.
+					Reports help investigate issues; a reply or fix cannot be guaranteed.
+				</> : <>
+					A place to share stories, screenshots, ideas, and conversations about Bjorn.
+					For bugs, crashes, or quest troubleshooting, please use <Link to="/bug-reports">Bug Reports</Link>.
+				</>}
+			</Alert>
 
 			{/* Action Bar */}
 			<Stack
@@ -222,7 +235,7 @@ const ForumListPage: React.FC = () => {
 						>
 							All Categories
 						</MenuItem>
-						{CATEGORIES.map((cat) => (
+						{categories.map((cat) => (
 							<MenuItem
 								key={cat}
 								onClick={() => {
@@ -288,7 +301,7 @@ const ForumListPage: React.FC = () => {
 					onClick={() => setShowNewPost(!showNewPost)}
 					sx={{ fontWeight: "bold" }}
 				>
-					New Post
+					{isBugSection ? "New Bug Report" : "New Post"}
 				</Button>
 			</Stack>
 
@@ -321,7 +334,7 @@ const ForumListPage: React.FC = () => {
 						}}
 					>
 						<Typography variant="h6" sx={{ color: "#ffffff" }}>
-							Start a New Discussion
+							{isBugSection ? "Report a Problem" : "Start a New Discussion"}
 						</Typography>
 						<IconButton onClick={() => setShowNewPost(false)}>
 							<X size={20} />
@@ -349,7 +362,7 @@ const ForumListPage: React.FC = () => {
 
 					<TextField
 						fullWidth
-						placeholder="Title"
+						label="Title"
 						variant="outlined"
 						size="small"
 						value={newPostTitle}
@@ -360,7 +373,10 @@ const ForumListPage: React.FC = () => {
 						fullWidth
 						multiline
 						rows={4}
-						placeholder="Share your suggestion or story..."
+						label={isBugSection ? "Problem details" : "Your post"}
+						placeholder={isBugSection
+							? "Bjorn version / platform / download source:\nQuest and current objective:\nSteps to reproduce:\nExpected result / what happened:\nLoad order or collection / things already tried:"
+							: "Share your suggestion or story..."}
 						variant="outlined"
 						value={newPostContent}
 						onChange={(e) => setNewPostContent(e.target.value)}
@@ -377,8 +393,9 @@ const ForumListPage: React.FC = () => {
 						>
 							Cancel
 						</Button>
-						<Button variant="contained" onClick={handleCreatePost}>
-							Post
+						<Button variant="contained" onClick={handleCreatePost}
+							disabled={!newPostTitle.trim() || !newPostContent.trim()}>
+							{isBugSection ? "Submit Report" : "Post"}
 						</Button>
 					</Stack>
 				</Paper>
@@ -401,7 +418,7 @@ const ForumListPage: React.FC = () => {
 							}}
 						>
 							<Typography color="text.secondary">
-								No posts found. Be the first to post!
+								{isBugSection ? "No reports found in this category." : "No discussions yet. Share a story or start a conversation!"}
 							</Typography>
 						</Paper>
 					) : (

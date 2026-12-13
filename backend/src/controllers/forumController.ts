@@ -195,6 +195,35 @@ export const createPost = async (req: AuthRequest, res: Response) => {
 	}
 };
 
+// Moderation only: changing category keeps the post URL, replies, and likes intact.
+export const updatePostCategory = async (req: AuthRequest, res: Response) => {
+	const userId = getUserId(req);
+	const { id } = req.params;
+	const category = req.body?.category;
+	if (!userId) return res.status(401).json({ error: "Unauthorized" });
+	if (typeof id !== "string" || !id) {
+		return res.status(400).json({ error: "Invalid post ID" });
+	}
+	if (!["Bug Reports", "Technical Issues", "General Discussion"].includes(category)) {
+		return res.status(400).json({ error: "Invalid destination category" });
+	}
+	try {
+		const user = await prisma.user.findUnique({ where: { id: userId } });
+		if (user?.role !== "ADMIN") {
+			return res.status(403).json({ error: "Only admins can move posts" });
+		}
+		const post = await prisma.forumPost.findUnique({ where: { id } });
+		if (!post) return res.status(404).json({ error: "Post not found" });
+		const updated = await prisma.forumPost.update({
+			where: { id }, data: { category },
+		});
+		return res.json({ id: updated.id, category: updated.category });
+	} catch (error) {
+		console.error("Error moving post:", error);
+		return res.status(500).json({ error: "Failed to move post" });
+	}
+};
+
 export const addComment = async (req: AuthRequest, res: Response) => {
 	const { id } = req.params; // Post ID or Slug
 	const { content } = req.body;
