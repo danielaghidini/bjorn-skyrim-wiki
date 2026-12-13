@@ -4,7 +4,8 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import type { Server } from "node:http";
 import { prisma } from "../src/db.js";
-import { isBugReport } from "../../frontend/src/data/forumCategories.js";
+import { isBugReport, FORUM_CATEGORIES, BUG_REPORT_CATEGORIES } from "../../frontend/src/data/forumCategories.js";
+import { FORUM_POST_CATEGORIES } from "../src/forumCategories.js";
 
 process.env.JWT_SECRET = "local-forum-category-tests";
 const { default: forumRoutes } = await import("../src/routes/forumRoutes.js");
@@ -54,8 +55,9 @@ async function move(category: unknown, claims: object | null = { id: "admin" }) 
 	});
 }
 
-test("an admin can move a report in either direction, changing only category", async () => {
-	for (const category of ["Technical Issues", "Bug Reports", "General Discussion"]) {
+test("an admin can choose every supported category, changing only category", async () => {
+	assert.deepEqual([...FORUM_POST_CATEGORIES].sort(), [...FORUM_CATEGORIES, ...BUG_REPORT_CATEGORIES].sort());
+	for (const category of FORUM_POST_CATEGORIES) {
 		const response = await move(category, { userId: "admin" });
 		assert.equal(response.status, 200);
 		assert.deepEqual(await response.json(), { id: "post-1", category });

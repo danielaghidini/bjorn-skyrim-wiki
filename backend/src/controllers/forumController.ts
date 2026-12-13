@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { prisma } from "../db.js";
 import { AuthRequest } from "../middleware/auth.js";
+import { FORUM_POST_CATEGORIES } from "../forumCategories.js";
 
 // Helper to generate slugs
 const generateSlug = (title: string) => {
@@ -204,7 +205,7 @@ export const updatePostCategory = async (req: AuthRequest, res: Response) => {
 	if (typeof id !== "string" || !id) {
 		return res.status(400).json({ error: "Invalid post ID" });
 	}
-	if (!["Bug Reports", "Technical Issues", "General Discussion"].includes(category)) {
+	if (typeof category !== "string" || !FORUM_POST_CATEGORIES.includes(category)) {
 		return res.status(400).json({ error: "Invalid destination category" });
 	}
 	try {

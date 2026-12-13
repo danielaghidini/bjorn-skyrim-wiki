@@ -10,6 +10,7 @@ An all-in-one interactive platform and community hub for the Bjorn Follower mod 
 - **Forum Platform**: A community space for categorized discussions and suggestions.
 - **Bug Reports**: A separate `/bug-reports` area for bug reports and technical support. These posts stay out of the community forum. Admins can move a topic between areas from its detail page without changing its URL, replies, or likes.
 - **Reply Editing**: Authors can edit their own replies in place, with Save and Cancel controls and server-side ownership checks.
+- **Category Editing**: Admins can click a topic's category badge to choose any existing category, then Save or Cancel. Choosing Bug Reports or Technical Issues places the topic in the reports area; other categories place it in the forum.
 - **Quest Module**: Documentation and interactive tracking for the mod's questlines.
 - **Dialogue Search**: A repository for searching and browsing through over 4,500 lines of dialogue content.
 - **Audio Integration**: A media player component for listening to character songs.
