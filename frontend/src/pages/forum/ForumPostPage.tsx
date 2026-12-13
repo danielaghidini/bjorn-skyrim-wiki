@@ -11,6 +11,11 @@ import {
 	Chip,
 	CircularProgress,
 	Alert,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	MenuItem,
 } from "@mui/material";
 import {
 	ThumbsUp,
@@ -20,13 +25,16 @@ import {
 	Calendar,
 	User,
 	Trash2,
+	Pencil,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Post } from "../../types/forum";
 import { forumService } from "../../data/forumService";
 import { useAuthStore } from "../../store/authStore";
 import ForumComment from "./ForumComment";
-import { isBugReport } from "../../data/forumCategories";
+import { isBugReport, FORUM_CATEGORIES, BUG_REPORT_CATEGORIES } from "../../data/forumCategories";
+
+const categories = [...FORUM_CATEGORIES, ...BUG_REPORT_CATEGORIES].sort();
 
 const ForumPostPage: React.FC = () => {
 	const { id } = useParams<{ id: string }>();
@@ -37,8 +45,29 @@ const ForumPostPage: React.FC = () => {
 	const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
 	const [moveError, setMoveError] = useState("");
 	const [isMoving, setIsMoving] = useState(false);
+	const [categoryEditPostId, setCategoryEditPostId] = useState<string | null>(null);
+	const [categoryDraft, setCategoryDraft] = useState("");
+	const [categoryError, setCategoryError] = useState("");
+	const [isSavingCategory, setIsSavingCategory] = useState(false);
 	const isReport = post ? isBugReport(post.category) : false;
 	const listPath = isReport ? "/bug-reports" : "/forum";
+
+	const handleSaveCategory = async () => {
+		if (!post || isSavingCategory || !categories.includes(categoryDraft)) return;
+		const postId = post.id;
+		const category = categoryDraft;
+		setIsSavingCategory(true);
+		setCategoryError("");
+		try {
+			await forumService.updateCategory(postId, category);
+			setPost((current) => current?.id === postId ? { ...current, category } : current);
+			setCategoryEditPostId(null);
+		} catch {
+			setCategoryError("Couldn't save the category. Please try again.");
+		} finally {
+			setIsSavingCategory(false);
+		}
+	};
 
 	const handleMove = async () => {
 		if (!post || isMoving) return;
@@ -173,6 +202,30 @@ const ForumPostPage: React.FC = () => {
 				{isMoving ? "Moving..." : isReport ? "Move to Forum" : "Move to Bug Reports"}
 			</Button>}
 			{moveError && <Alert severity="error" sx={{ mb: 2 }}>{moveError}</Alert>}
+			{isAdmin && <Dialog open={categoryEditPostId === post.id} fullWidth maxWidth="xs"
+				onClose={() => { if (!isSavingCategory) setCategoryEditPostId(null); }}
+				aria-labelledby="edit-category-title">
+				<DialogTitle id="edit-category-title">Change category</DialogTitle>
+				<DialogContent>
+					<TextField select fullWidth label="Category" value={categoryDraft}
+						onChange={(event) => setCategoryDraft(event.target.value)}
+						disabled={isSavingCategory} sx={{ mt: 1 }}>
+						{categories.map((category) => <MenuItem key={category} value={category}>{category}</MenuItem>)}
+					</TextField>
+					<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+						Bug Reports and Technical Issues appear in the bug reports area.
+						Other categories appear in the community forum.
+					</Typography>
+					{categoryError && <Alert severity="error" sx={{ mt: 2 }}>{categoryError}</Alert>}
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setCategoryEditPostId(null)} disabled={isSavingCategory}>Cancel</Button>
+					<Button variant="contained" onClick={handleSaveCategory}
+						disabled={isSavingCategory || categoryDraft === post.category || !categories.includes(categoryDraft)}>
+						{isSavingCategory ? "Saving..." : "Save"}
+					</Button>
+				</DialogActions>
+			</Dialog>}
 
 			<Paper
 				sx={{
@@ -186,6 +239,13 @@ const ForumPostPage: React.FC = () => {
 				<Box sx={{ mb: 4 }}>
 					<Chip
 						label={post.category}
+						icon={isAdmin ? <Pencil size={14} /> : undefined}
+						aria-label={isAdmin ? `Edit category: ${post.category}` : undefined}
+						onClick={isAdmin ? () => {
+							setCategoryDraft(post.category);
+							setCategoryError("");
+							setCategoryEditPostId(post.id);
+						} : undefined}
 						color={
 							post.category === "Suggestion"
 								? "primary"
