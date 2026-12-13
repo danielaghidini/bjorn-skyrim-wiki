@@ -4,6 +4,7 @@ import {
 	getPostById,
 	createPost,
 	addComment,
+	updateComment,
 	likePost,
 	deletePost,
 } from "../controllers/forumController.js";
@@ -22,6 +23,7 @@ router.post("/:id/like", authenticateToken, likePost);
 // Protected routes
 router.post("/", authenticateToken, createPost);
 router.post("/:id/comments", authenticateToken, addComment);
+router.patch("/comments/:commentId", authenticateToken, updateComment);
 router.delete("/:id", authenticateToken, deletePost);
 
 export default router;

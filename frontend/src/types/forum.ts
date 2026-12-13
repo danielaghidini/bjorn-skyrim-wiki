@@ -3,6 +3,7 @@ export interface Comment {
 	author: string;
 	text: string;
 	date: string;
+	isAuthor?: boolean;
 }
 
 export interface Post {

@@ -23,31 +23,36 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 import type { Post } from "../../types/forum";
 import { forumService } from "../../data/forumService";
+import { useAuthStore } from "../../store/authStore";
+import ForumComment from "./ForumComment";
 
 const ForumPostPage: React.FC = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const [post, setPost] = useState<Post | null>(null);
 	const [newComment, setNewComment] = useState("");
+	const token = useAuthStore((state) => state.token);
 
 	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
+		let active = true;
 		if (id) {
 			const fetchPost = async () => {
 				setIsLoading(true);
 				try {
 					const foundPost = await forumService.getPostById(id);
-					setPost(foundPost || null);
+					if (active) setPost(foundPost || null);
 				} catch (error) {
 					console.error("Failed to fetch post", error);
 				} finally {
-					setIsLoading(false);
+					if (active) setIsLoading(false);
 				}
 			};
 			fetchPost();
 		}
-	}, [id]);
+		return () => { active = false; };
+	}, [id, token]);
 
 	const handleAddComment = async () => {
 		if (!newComment.trim() || !post || !id) return;
@@ -309,51 +314,15 @@ const ForumPostPage: React.FC = () => {
 					{/* List */}
 					<Stack spacing={3}>
 						{post.comments.map((comment) => (
-							<Box
+							<ForumComment
 								key={comment.id}
-								sx={{ display: "flex", gap: 2 }}
-							>
-								<Avatar
-									sx={{
-										width: 32,
-										height: 32,
-										bgcolor: "rgba(255,255,255,0.1)",
-										fontSize: "0.8rem",
-									}}
-								>
-									{comment.author[0]}
-								</Avatar>
-								<Box>
-									<Stack
-										direction="row"
-										spacing={1}
-										alignItems="center"
-										sx={{ mb: 0.5 }}
-									>
-										<Typography
-											variant="subtitle2"
-											sx={{
-												color: "primary.light",
-												fontWeight: "bold",
-											}}
-										>
-											{comment.author}
-										</Typography>
-										<Typography
-											variant="caption"
-											sx={{ color: "text.secondary" }}
-										>
-											{comment.date}
-										</Typography>
-									</Stack>
-									<Typography
-										variant="body2"
-										sx={{ color: "#e0e0e0" }}
-									>
-										{comment.text}
-									</Typography>
-								</Box>
-							</Box>
+								comment={comment}
+								canEdit={!!token && !!comment.isAuthor}
+								onUpdate={(updated) => setPost((current) => current ? {
+									...current,
+									comments: current.comments.map((item) => item.id === updated.id ? updated : item),
+								} : current)}
+							/>
 						))}
 					</Stack>
 				</Box>
