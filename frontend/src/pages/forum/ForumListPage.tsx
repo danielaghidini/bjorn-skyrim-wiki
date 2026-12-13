@@ -169,10 +169,15 @@ const ForumListPage: React.FC<{ section?: "forum" | "bugs" }> = ({ section = "fo
 					Back to Forum
 				</Button>
 				<Alert severity="info" sx={{ mb: 4 }}>
-					Bjorn is an independent mod made by one creator, unaffiliated with Bethesda.
-					Please check the FAQ and existing reports first. Include your exact Bjorn version,
-					platform, download source, load order, and steps to reproduce the problem.
-					Reports help investigate issues; a reply or fix cannot be guaranteed.
+					<Typography component="p" variant="body2" sx={{ mb: 2 }}>
+						Bjorn is an independent mod made by one creator, unaffiliated with Bethesda. Skyrim’s engine has longstanding bugs and limitations. Running hundreds of mods adds considerable strain, and mods can affect one another in unexpected ways, even when they seem unrelated.
+					</Typography>
+					<Typography component="p" variant="body2" sx={{ mb: 2 }}>
+						Bjorn uses many complex scripts, including memory systems, dialogue conditions, and in-game timers. These depend on Skyrim’s scripting engine processing events correctly. When that system is overloaded, events and timed triggers can be delayed or fail to run as expected, interrupting conversations or quest progression. A problem appearing during a Bjorn quest can therefore involve engine limitations, script overload, or interactions elsewhere in your mod setup.
+					</Typography>
+					<Typography component="p" variant="body2">
+						Please check the FAQ and existing reports first. Include your exact Bjorn version, platform, download source, load order or collection, and steps to reproduce the problem. Reports help with investigation, but one creator cannot reproduce every mod combination, and a reply or fix cannot be guaranteed.
+					</Typography>
 				</Alert>
 			</>}
 
