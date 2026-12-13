@@ -32,7 +32,6 @@ import {
 	LayoutDashboard,
 	ChevronDown,
 	HelpCircle,
-	Bug,
 } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
@@ -67,11 +66,6 @@ const menuItems: MenuItem[] = [
 		text: "Gallery",
 		icon: <Image size={18} />,
 		path: "/gallery",
-	},
-	{
-		text: "Bug Reports",
-		icon: <Bug size={18} />,
-		path: "/bug-reports",
 	},
 	{
 		text: "Songs",
