@@ -32,6 +32,7 @@ import {
 	LayoutDashboard,
 	ChevronDown,
 	HelpCircle,
+	Bug,
 } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
@@ -66,6 +67,11 @@ const menuItems: MenuItem[] = [
 		text: "Gallery",
 		icon: <Image size={18} />,
 		path: "/gallery",
+	},
+	{
+		text: "Bug Reports",
+		icon: <Bug size={18} />,
+		path: "/bug-reports",
 	},
 	{
 		text: "Songs",
@@ -237,7 +243,7 @@ const MainLayout: React.FC = () => {
 								aria-label="open drawer"
 								edge="start"
 								onClick={handleDrawerToggle}
-								sx={{ mr: 2, display: { sm: "none" } }}
+								sx={{ mr: 2, display: { lg: "none" } }}
 							>
 								<Menu />
 							</IconButton>
@@ -261,7 +267,7 @@ const MainLayout: React.FC = () => {
 						<Stack
 							direction="row"
 							spacing={1}
-							sx={{ display: { xs: "none", sm: "flex" } }}
+							sx={{ display: { xs: "none", lg: "flex" } }}
 						>
 							{menuItems.map((item) => (
 								<Button
@@ -277,7 +283,7 @@ const MainLayout: React.FC = () => {
 									startIcon={item.icon}
 									sx={{
 										color: "text.secondary",
-										px: 2,
+										px: 1,
 										"&.active": {
 											color: "primary.main",
 											backgroundColor:
@@ -433,7 +439,7 @@ const MainLayout: React.FC = () => {
 					onClose={handleDrawerToggle}
 					ModalProps={{ keepMounted: true }}
 					sx={{
-						display: { xs: "block", sm: "none" },
+						display: { xs: "block", lg: "none" },
 						"& .MuiDrawer-paper": {
 							boxSizing: "border-box",
 							width: drawerWidth,

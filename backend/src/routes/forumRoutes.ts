@@ -7,6 +7,7 @@ import {
 	updateComment,
 	likePost,
 	deletePost,
+	updatePostCategory,
 } from "../controllers/forumController.js";
 import {
 	authenticateToken,
@@ -24,6 +25,7 @@ router.post("/:id/like", authenticateToken, likePost);
 router.post("/", authenticateToken, createPost);
 router.post("/:id/comments", authenticateToken, addComment);
 router.patch("/comments/:commentId", authenticateToken, updateComment);
+router.patch("/:id/category", authenticateToken, updatePostCategory);
 router.delete("/:id", authenticateToken, deletePost);
 
 export default router;
