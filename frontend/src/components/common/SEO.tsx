@@ -7,6 +7,7 @@ interface SEOProps {
 	type?: string;
 	image?: string;
 	canonical?: string;
+	noIndex?: boolean;
 }
 
 const SEO: React.FC<SEOProps> = ({
@@ -16,6 +17,7 @@ const SEO: React.FC<SEOProps> = ({
 	type = "website",
 	image = "/carousel_1.jpg", // Default image
 	canonical,
+	noIndex = false,
 }) => {
 	const siteTitle = title ? `${title} | ${name}` : name;
 	const siteDescription =
@@ -29,6 +31,7 @@ const SEO: React.FC<SEOProps> = ({
 			<title>{siteTitle}</title>
 			<meta name="description" content={siteDescription} />
 			{canonical && <link rel="canonical" href={canonical} />}
+			{noIndex && <meta name="robots" content="noindex" />}
 
 			{/* Facebook tags */}
 			<meta property="og:type" content={type} />

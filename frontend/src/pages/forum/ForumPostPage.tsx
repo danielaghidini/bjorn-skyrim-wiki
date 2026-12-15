@@ -191,6 +191,8 @@ const ForumPostPage: React.FC = () => {
 
 	return (
 		<Box sx={{ py: { xs: 4, md: 8 } }}>
+			{/* Keep bug reports out of search results (hoisted to <head> by React 19) */}
+			{isReport && <meta name="robots" content="noindex" />}
 			<Button
 				startIcon={<ArrowLeft />}
 				onClick={() => navigate(listPath)}
