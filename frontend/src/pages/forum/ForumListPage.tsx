@@ -138,7 +138,8 @@ const ForumListPage: React.FC<{ section?: "forum" | "bugs" }> = ({ section = "fo
 	return (
 		<Box sx={{ py: { xs: 4, md: 8 } }}>
 			<SEO title={isBugSection ? "Bug Reports" : "Community Forum"}
-				canonical={`https://bjorn.wiki/${isBugSection ? "bug-reports" : "forum"}`} />
+				canonical={`https://bjorn.wiki/${isBugSection ? "bug-reports" : "forum"}`}
+				noIndex={isBugSection} />
 			{/* Header */}
 			<Box sx={{ mb: { xs: 4, md: 6 }, textAlign: "center" }}>
 				<Typography
